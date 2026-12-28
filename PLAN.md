@@ -48,9 +48,9 @@ At 1-2 hours of your time a day, that is about 2-3 weeks including the pilot. Yo
 **Done when:** you can post an item with 5 photos from a phone in under 3 minutes.
 
 ### 3. Browse and contact
-- [ ] Feed and listing page, with photos that enlarge
-- [ ] Keyword search, plus category, tag and price filters
-- [ ] "I'm interested" button with a prefilled email or Teams message
+- [x] Feed and listing page, with photos that enlarge
+- [x] Keyword search, plus category, tag and price filters
+- [x] "I'm interested" button with a prefilled email or Teams message
 
 **Done when:** a second user can find an item and open a message to its seller.
 
