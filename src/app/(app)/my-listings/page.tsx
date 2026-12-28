@@ -4,7 +4,7 @@ import { EnlargeablePhoto } from "@/components/ui/enlargeable-photo";
 import { requireUser } from "@/features/auth/session";
 import { setListingStatus } from "@/features/listings/actions";
 import { DeleteButton } from "@/features/listings/delete-button";
-import { formatPrice } from "@/features/listings/format";
+import { describeStatus, formatPrice } from "@/features/listings/format";
 import { getPhotoUrls } from "@/features/photos/storage";
 import { createClient } from "@/lib/supabase/server";
 import type { Tables } from "@/lib/supabase/database.types";
@@ -71,7 +71,11 @@ function ListingRow({ listing, coverUrl }: RowProps) {
         {coverUrl && <EnlargeablePhoto src={coverUrl} alt={`Photo of ${title}`} />}
       </div>
       <div className="min-w-0 flex-1">
-        <h2 className="truncate font-medium">{title}</h2>
+        <h2 className="truncate font-medium">
+          <Link href={`/listings/${id}`} className="hover:underline">
+            {title}
+          </Link>
+        </h2>
         <p>{formatPrice(listing.price_cents)}</p>
         <p className="text-sm text-stone-600">{describeStatus(listing)}</p>
         {canEdit && (
@@ -95,12 +99,4 @@ function ListingRow({ listing, coverUrl }: RowProps) {
       </div>
     </li>
   );
-}
-
-function describeStatus({ status, expires_at }: Tables<"listings">) {
-  if (status === "sold") return "Sold";
-  if (status === "hidden") return "Hidden while an admin reviews it";
-  if (status === "removed") return "Removed by an admin";
-  if (new Date(expires_at) < new Date()) return "Expired";
-  return status === "pending" ? "Sale pending" : "For sale";
 }

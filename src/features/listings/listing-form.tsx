@@ -5,11 +5,10 @@ import { Button } from "@/components/ui/button";
 import { ErrorMessage } from "@/components/ui/error-message";
 import { SelectField, TextArea, TextField } from "@/components/ui/field";
 import { PhotoPicker, type Photo } from "@/features/photos/photo-picker";
-import { Constants, type Tables } from "@/lib/supabase/database.types";
+import type { Tables } from "@/lib/supabase/database.types";
 import { saveListing } from "./actions";
 import { label } from "./format";
-
-const { item_category: categories, item_condition: conditions } = Constants.public.Enums;
+import { categories, conditions } from "./parse";
 
 type Props = {
   /** Leave out to create a new listing. */

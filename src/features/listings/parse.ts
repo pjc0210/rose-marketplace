@@ -1,8 +1,19 @@
 import { Constants } from "@/lib/supabase/database.types";
 
-const { item_category: categories, item_condition: conditions } = Constants.public.Enums;
+export const { item_category: categories, item_condition: conditions } =
+  Constants.public.Enums;
 
 const MAX_PRICE = 10_000;
+
+/** "Dorm, mini  fridge, dorm" becomes ["dorm", "mini fridge"]. */
+export function parseTags(text: string) {
+  const tags = text
+    .toLowerCase()
+    .split(",")
+    .map((tag) => tag.trim().replace(/\s+/g, " "))
+    .filter(Boolean);
+  return [...new Set(tags)];
+}
 
 /** Reads the listing form. The database enforces the same limits. */
 export function parseListing(formData: FormData) {
@@ -13,15 +24,7 @@ export function parseListing(formData: FormData) {
   const price = text("price");
   const category = categories.find((value) => value === text("category"));
   const condition = conditions.find((value) => value === text("condition"));
-  const tags = [
-    ...new Set(
-      text("tags")
-        .toLowerCase()
-        .split(",")
-        .map((tag) => tag.trim().replace(/\s+/g, " "))
-        .filter(Boolean),
-    ),
-  ];
+  const tags = parseTags(text("tags"));
 
   if (!title || title.length > 100) return { error: "Add a title of up to 100 characters." };
   if (!description || description.length > 2000) {
