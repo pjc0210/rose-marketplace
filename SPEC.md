@@ -20,7 +20,8 @@ Currently, there's always a lot of items that go to waste at the end of the year
 - [ ] Seller can create, edit, delete and mark as sold or pending
 - [ ] Requires title, description, price, category, tags, condition and 1-5 photos
 - [ ] Price can be $0 (free items)
-- [ ] Listings expire after 90 days (proposed) and the seller can renew them
+- [ ] Pressing a photo enlarges it, for buyers and sellers
+- [ ] Listings expire after 90 days unless the seller renews them
 - [ ] Only the owner or an admin can edit or delete
 
 ### 3. Browse and search
@@ -83,4 +84,4 @@ Login/Signup, Feed/Explore, Listing detail, New/Edit listing, My listings, Admin
 - When do graduating seniors lose Rosefire access? It could be during move-out.
 - Does Rosefire's popup sign-in work in an installed PWA, especially on iPhone?
 - Do Vercel's free plan terms allow this project?
-- Is 60 days the right expiry period, and how long after expiry should photos be deleted?
+- How long after a listing expires should its photos be deleted?

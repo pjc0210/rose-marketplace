@@ -40,14 +40,15 @@ At 1-2 hours of your time a day, that is about 2-3 weeks including the pilot. Yo
 **Done when:** tests prove users can't edit each other's listings, and logged-out visitors see only the login page.
 
 ### 2. Listings
-- [x] Create, edit, delete and mark as sold
+- [x] Create, edit, delete and mark as pending or sold
 - [x] My listings page
 - [x] Photo upload with compression, size and type limits, and GPS removal
+- [x] Press a photo to enlarge it
 
 **Done when:** you can post an item with 5 photos from a phone in under 3 minutes.
 
 ### 3. Browse and contact
-- [ ] Feed and listing page
+- [ ] Feed and listing page, with photos that enlarge
 - [ ] Keyword search, plus category, tag and price filters
 - [ ] "I'm interested" button with a prefilled email or Teams message
 
@@ -55,13 +56,13 @@ At 1-2 hours of your time a day, that is about 2-3 weeks including the pilot. Yo
 
 ### 4. Sign-in and safety
 - [ ] Final sign-in method (see the decision below)
-- [ ] Reports, with auto-hide after 3 different reporters
+- [ ] Reports, with auto-hide after 2 different reporters
 - [ ] Admin page: dismiss reports, remove listings, restore within 7 days
 
-**Done when:** three different reporters hide a listing, an admin can restore it, and the final sign-in method works on iPhone and Android.
+**Done when:** two different reporters hide a listing, an admin can restore it, and the final sign-in method works on iPhone and Android.
 
 ### 5. Pilot
-- [ ] Listing expiry and renewal
+- [ ] Renewing listings, which last 90 days
 - [ ] Installable app
 - [ ] Database and photo backups, and error tracking
 - [ ] 5 real students try it
