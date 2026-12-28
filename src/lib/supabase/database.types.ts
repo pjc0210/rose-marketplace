@@ -220,7 +220,19 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
-      [_ in never]: never;
+      save_listing: {
+        Args: {
+          p_category: Database["public"]["Enums"]["item_category"];
+          p_condition: Database["public"]["Enums"]["item_condition"];
+          p_description: string;
+          p_id?: string;
+          p_photos: string[];
+          p_price_cents: number;
+          p_tags: string[];
+          p_title: string;
+        };
+        Returns: string;
+      };
     };
     Enums: {
       item_category:

@@ -35,8 +35,8 @@ insert into public.listings (id, seller_id, title, description, price_cents, cat
   ('10000000-0000-0000-0000-000000000004', '00000000-0000-0000-0000-00000000000a', 'Sofa', 'Works', 0, 'furniture', 'good', 'removed', now() + interval '1 day', now() - interval '8 days'),
   ('10000000-0000-0000-0000-000000000005', '00000000-0000-0000-0000-00000000000a', 'Rug', 'Works', 0, 'decor', 'good', 'active', now() - interval '1 day', null);
 insert into public.photos (listing_id, storage_path, position) values
-  ('10000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000001/a.jpg', 0),
-  ('10000000-0000-0000-0000-000000000002', '10000000-0000-0000-0000-000000000002/a.jpg', 0);
+  ('10000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-00000000000a/1a.jpg', 0),
+  ('10000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-00000000000a/2a.jpg', 0);
 insert into public.tags (id, name) values ('20000000-0000-0000-0000-000000000001', 'dorm');
 insert into public.listing_tags values ('10000000-0000-0000-0000-000000000001', '20000000-0000-0000-0000-000000000001');
 
@@ -79,7 +79,7 @@ select is(pg_temp.changed($$update public.listings set status = 'sold'$$), 0::bi
 select is(pg_temp.changed('delete from public.listings'), 0::bigint, 'can''t delete another user''s listing');
 select is(pg_temp.changed('delete from public.photos'), 0::bigint, 'can''t delete another user''s photos');
 select is(pg_temp.changed('delete from public.listing_tags'), 0::bigint, 'can''t remove another user''s tags');
-select throws_ok($$insert into public.photos (listing_id, storage_path, position) values ('10000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000001/b.jpg', 1)$$, '42501', null, 'can''t add photos to another user''s listing');
+select throws_ok($$insert into public.photos (listing_id, storage_path, position) values ('10000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-00000000000a/1b.jpg', 1)$$, '42501', null, 'can''t add photos to another user''s listing');
 insert into public.tags (name) values ('mini fridge');
 select throws_ok($$insert into public.listing_tags select '10000000-0000-0000-0000-000000000001', id from public.tags where name = 'mini fridge'$$, '42501', null, 'can''t tag another user''s listing');
 select throws_ok($$insert into public.listings (seller_id, title, description, price_cents, category, condition) values ('00000000-0000-0000-0000-00000000000a', 'x', 'x', 0, 'other', 'good')$$, '42501', null, 'can''t post as someone else');
@@ -104,15 +104,15 @@ select is(pg_temp.changed($$delete from public.listings where title in ('Lamp', 
 select throws_ok($$update public.listings set status = 'removed' where title = 'Bike'$$, '42501', null, 'sellers can''t use the removed status');
 select throws_ok($$update public.listings set expires_at = now() + interval '10 years'$$, '42501', null, 'can''t extend expiry directly');
 select throws_ok($$update public.listings set seller_id = '00000000-0000-0000-0000-00000000000b'$$, '42501', null, 'can''t hand a listing to someone else');
-select throws_ok($$insert into public.photos (listing_id, storage_path, position) values ('10000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000001/f.jpg', 5)$$, '23514', null, 'a sixth photo is rejected');
-select throws_ok($$insert into public.photos (listing_id, storage_path, position) values ('10000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000002/b.jpg', 1)$$, '23514', null, 'a photo path must match its listing');
+select throws_ok($$insert into public.photos (listing_id, storage_path, position) values ('10000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-00000000000a/1f.jpg', 5)$$, '23514', null, 'a sixth photo is rejected');
+select throws_ok($$insert into public.photos (listing_id, storage_path, position) values ('10000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-00000000000b/b.jpg', 1)$$, '42501', null, 'can''t attach a photo from someone else''s folder');
 select is(pg_temp.changed($$delete from public.listings where title = 'Bike'$$), 1::bigint, 'can delete your own listing');
 
 -- Admin ----------------------------------------------------------------------
 select pg_temp.sign_in('00000000-0000-0000-0000-00000000000d');
 
 select is((select count(*) from public.listings), 5::bigint, 'admins see every listing');
-select lives_ok($$insert into public.photos (listing_id, storage_path, position) values ('10000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000001/admin.jpg', 1)$$, 'admins can change photos on any listing');
+select lives_ok($$insert into public.photos (listing_id, storage_path, position) values ('10000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-00000000000a/1admin.jpg', 1)$$, 'admins can change photos on any listing');
 select is(pg_temp.changed($$update public.reports set status = 'dismissed'$$), 1::bigint, 'admins can resolve reports');
 select is(pg_temp.changed($$update public.listings set status = 'removed' where title = 'Rug'$$), 1::bigint, 'admins can remove a listing');
 select results_eq($$select removed_by, removed_at is not null from public.listings where title = 'Rug'$$, $$values ('00000000-0000-0000-0000-00000000000d'::uuid, true)$$, 'removal records who and when');
