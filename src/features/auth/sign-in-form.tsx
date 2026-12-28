@@ -2,7 +2,8 @@
 
 import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
-import { TextField } from "@/components/ui/text-field";
+import { ErrorMessage } from "@/components/ui/error-message";
+import { TextField } from "@/components/ui/field";
 import { sendCode, verifyCode } from "./actions";
 
 export function SignInForm() {
@@ -61,14 +62,5 @@ function CodeForm({ email }: { email: string }) {
         Use a different email or get a new code
       </a>
     </form>
-  );
-}
-
-function ErrorMessage({ children }: { children?: string }) {
-  if (!children) return null;
-  return (
-    <p role="alert" className="text-sm text-red-700">
-      {children}
-    </p>
   );
 }

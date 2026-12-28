@@ -13,7 +13,13 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
             Rose Marketplace
           </Link>
           <div className="flex min-w-0 items-center gap-4 text-sm">
-            <span className="truncate text-stone-700">{user.name}</span>
+            <Link href="/listings/new" className="whitespace-nowrap py-2 underline">
+              Sell
+            </Link>
+            <Link href="/my-listings" className="whitespace-nowrap py-2 underline">
+              My listings
+            </Link>
+            <span className="hidden truncate text-stone-700 sm:inline">{user.name}</span>
             <form action={signOut}>
               <button className="whitespace-nowrap py-2 underline">Sign out</button>
             </form>
