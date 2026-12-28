@@ -1,4 +1,4 @@
--- Hides listings after two reports, and gives admins ways to review them.
+-- Hides listings after five reports, and gives admins ways to review them.
 
 -- Hiding ---------------------------------------------------------------------
 
@@ -21,16 +21,16 @@ begin
 end;
 $$;
 
--- Each person can report a listing once, so two open reports mean two people.
+-- Each person can report a listing once, so five open reports mean five people.
 -- Security definer because the reporter isn't allowed to change the listing.
 create function private.hide_reported_listing() returns trigger
 language plpgsql security definer set search_path = '' as $$
 begin
-  -- Two reports sent at the same moment take turns here, so neither is missed.
-  -- A plain "for update" would make them block each other, and one would fail.
+  -- Reports sent at the same moment take turns here, so none is missed.
+  -- A plain "for update" would make them block each other, and some would fail.
   perform 1 from public.listings where id = new.listing_id for no key update;
 
-  if (select count(*) from public.reports where listing_id = new.listing_id and status = 'open') >= 2 then
+  if (select count(*) from public.reports where listing_id = new.listing_id and status = 'open') >= 5 then
     update public.listings set status = 'hidden'
     where id = new.listing_id and status not in ('hidden', 'removed');
   end if;

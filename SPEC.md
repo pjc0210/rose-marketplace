@@ -35,7 +35,7 @@ Currently, there's always a lot of items that go to waste at the end of the year
 
 ### 5. Reporting
 - [ ] Users can report a listing, once per listing
-- [ ] A listing is hidden automatically after reports from 2 different users
+- [ ] A listing is hidden automatically after reports from 5 different users
 - [ ] Admins can dismiss reports, which restores the listing and resets the count
 - [ ] Admins can remove reported listings
 - [ ] Admins can un-remove an admin-deleted listing within 7 days

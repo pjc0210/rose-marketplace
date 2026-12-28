@@ -56,10 +56,10 @@ At 1-2 hours of your time a day, that is about 2-3 weeks including the pilot. Yo
 
 ### 4. Sign-in and safety
 - [ ] Final sign-in method (see the decision below)
-- [x] Reports, with auto-hide after 2 different reporters
+- [x] Reports, with auto-hide after 5 different reporters
 - [x] Admin page: dismiss reports, remove listings, restore within 7 days
 
-**Done when:** two different reporters hide a listing, an admin can restore it, and the final sign-in method works on iPhone and Android.
+**Done when:** five different reporters hide a listing, an admin can restore it, and the final sign-in method works on iPhone and Android.
 
 ### 5. Pilot
 - [ ] Renewing listings, which last 90 days

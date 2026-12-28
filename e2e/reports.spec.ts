@@ -19,18 +19,26 @@ async function expectPhotoLoaded(row: Locator) {
 
 test("reports hide a listing until an admin decides", async ({ browser }) => {
   test.setTimeout(60_000);
-  const [seller, first, second, admin] = await Promise.all(
+  const [seller, first, last, admin] = await Promise.all(
     Array.from({ length: 4 }, () => newStudent(browser)),
   );
-  const title = `Fridge ${uniqueWord()}`;
+  const word = uniqueWord();
+  const title = `Fridge ${word}`;
   await postItem(seller.page, { title });
   await seller.page.getByRole("link", { name: title }).click();
   await expect(seller.page.getByRole("heading", { level: 1, name: title })).toBeVisible();
   await expect(seller.page.getByText("Report this listing")).toHaveCount(0);
   const listing = seller.page.url();
 
-  // One report leaves it visible. A second person's report hides it.
-  for (const { page } of [first, second]) {
+  // Three other students have reported it already, so the last report is the fifth.
+  runSql(
+    `insert into auth.users (id, email) select gen_random_uuid(), '${word}-' || n || '@rose-hulman.edu' from generate_series(1, 3) n`,
+  );
+  runSql(
+    `insert into public.reports (listing_id, reporter_id, reason) select '${listing.split("/").pop()}', id, 'Looks like a scam' from public.profiles where email like '${word}-%'`,
+  );
+
+  for (const { page } of [first, last]) {
     await page.goto(listing);
     await page.getByText("Report this listing").click();
     await page.getByLabel("What's wrong with it?").fill("Looks like a scam");
@@ -55,9 +63,9 @@ test("reports hide a listing until an admin decides", async ({ browser }) => {
   const row = admin.page.getByRole("listitem").filter({
     has: admin.page.getByRole("heading", { name: title }),
   });
-  await expect(row.getByText("Looks like a scam")).toHaveCount(2);
+  await expect(row.getByText("Looks like a scam")).toHaveCount(5);
   await expect(row).toContainText(first.email);
-  await expect(row).toContainText(second.email);
+  await expect(row).toContainText(last.email);
   await expectPhotoLoaded(row);
 
   await row.getByRole("button", { name: "Remove listing" }).click();
@@ -72,7 +80,7 @@ test("reports hide a listing until an admin decides", async ({ browser }) => {
   await first.page.goto(listing);
   await expect(first.page.getByRole("heading", { level: 1, name: title })).toBeVisible();
 
-  await Promise.all([seller, first, second, admin].map(({ page }) => page.context().close()));
+  await Promise.all([seller, first, last, admin].map(({ page }) => page.context().close()));
 });
 
 test("an admin dismisses a report", async ({ browser }) => {
