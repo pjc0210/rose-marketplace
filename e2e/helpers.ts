@@ -1,6 +1,15 @@
+import { execFileSync } from "node:child_process";
 import { expect, type Page } from "@playwright/test";
 
 const MAILPIT = "http://127.0.0.1:54324";
+
+/** A word no other listing contains, so tests don't see each other's items. */
+export const uniqueWord = () => `item${crypto.randomUUID().slice(0, 8)}`;
+
+/** For changes the website doesn't allow. This runs on the local database. */
+export function runSql(sql: string) {
+  execFileSync("npx", ["supabase", "db", "query", sql], { stdio: "pipe" });
+}
 
 export const newEmail = () => `test-${crypto.randomUUID()}@rose-hulman.edu`;
 

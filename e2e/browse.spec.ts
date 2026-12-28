@@ -1,9 +1,5 @@
-import { execFileSync } from "node:child_process";
 import { expect, test, type Page } from "@playwright/test";
-import { newEmail, postItem, signIn } from "./helpers";
-
-/** A word no other listing contains, so tests don't see each other's items. */
-const uniqueWord = () => `item${crypto.randomUUID().slice(0, 8)}`;
+import { newEmail, postItem, runSql, signIn, uniqueWord } from "./helpers";
 
 async function expectResults(page: Page, address: string, titles: string[]) {
   await page.goto(address);
@@ -104,12 +100,6 @@ test("sold and expired items stay out of the feed", async ({ page }) => {
   await expectResults(page, search, []);
   await expectResults(page, `${search}&sold=yes`, [title]);
 
-  // Only the database can make a listing old. This changes the local one.
-  execFileSync("npx", [
-    "supabase",
-    "db",
-    "query",
-    `update public.listings set expires_at = now() where title = '${title}'`,
-  ]);
+  runSql(`update public.listings set expires_at = now() where title = '${title}'`);
   await expectResults(page, `${search}&sold=yes`, []);
 });
