@@ -40,9 +40,9 @@ At 1-2 hours of your time a day, that is about 2-3 weeks including the pilot. Yo
 **Done when:** tests prove users can't edit each other's listings, and logged-out visitors see only the login page.
 
 ### 2. Listings
-- [ ] Create, edit, delete and mark as sold
-- [ ] My listings page
-- [ ] Photo upload with compression, size and type limits, and GPS removal
+- [x] Create, edit, delete and mark as sold
+- [x] My listings page
+- [x] Photo upload with compression, size and type limits, and GPS removal
 
 **Done when:** you can post an item with 5 photos from a phone in under 3 minutes.
 

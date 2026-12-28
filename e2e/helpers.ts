@@ -1,4 +1,4 @@
-import { expect } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 
 const MAILPIT = "http://127.0.0.1:54324";
 
@@ -18,4 +18,17 @@ export async function readCode(email: string) {
     expect(code).toBeTruthy();
   }).toPass({ timeout: 10_000 });
   return code!;
+}
+
+export async function requestCode(page: Page, email: string) {
+  await page.goto("/login");
+  await page.getByLabel("Rose-Hulman email").fill(email);
+  await page.getByRole("button", { name: "Email me a code" }).click();
+}
+
+export async function signIn(page: Page, email: string) {
+  await requestCode(page, email);
+  await page.getByLabel("Code").fill(await readCode(email));
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByRole("heading", { name: "Listings" })).toBeVisible();
 }
