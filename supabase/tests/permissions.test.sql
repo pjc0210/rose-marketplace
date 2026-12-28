@@ -19,6 +19,8 @@ begin
   return n;
 end; $$;
 
+grant execute on function pg_temp.sign_in, pg_temp.changed to authenticated;
+
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'alice@rose-hulman.edu'),
   ('00000000-0000-0000-0000-00000000000b', 'bob@rose-hulman.edu'),
@@ -51,6 +53,9 @@ select is_empty(
   $$select c.relname from pg_class c where c.relnamespace = 'public'::regnamespace and c.relkind = 'r'
       and has_any_column_privilege('anon', c.oid, 'select,insert,update')$$,
   'signed-out visitors have no access to any column');
+
+create function public.probe() returns int language sql as 'select 1';
+select is(has_function_privilege('anon', 'public.probe()', 'execute'), false, 'new functions are private by default');
 
 -- Accounts -------------------------------------------------------------------
 select throws_like($$insert into auth.users (id, email) values (gen_random_uuid(), 'x@gmail.com')$$, 'Only @rose-hulman.edu%', 'other domains are rejected');
@@ -107,6 +112,7 @@ select is(pg_temp.changed($$delete from public.listings where title = 'Bike'$$),
 select pg_temp.sign_in('00000000-0000-0000-0000-00000000000d');
 
 select is((select count(*) from public.listings), 5::bigint, 'admins see every listing');
+select lives_ok($$insert into public.photos (listing_id, storage_path, position) values ('10000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000001/admin.jpg', 1)$$, 'admins can change photos on any listing');
 select is(pg_temp.changed($$update public.reports set status = 'dismissed'$$), 1::bigint, 'admins can resolve reports');
 select is(pg_temp.changed($$update public.listings set status = 'removed' where title = 'Rug'$$), 1::bigint, 'admins can remove a listing');
 select results_eq($$select removed_by, removed_at is not null from public.listings where title = 'Rug'$$, $$values ('00000000-0000-0000-0000-00000000000d'::uuid, true)$$, 'removal records who and when');
