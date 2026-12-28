@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
+import { EnlargeablePhoto } from "@/components/ui/enlargeable-photo";
 import { requireUser } from "@/features/auth/session";
 import { setListingStatus } from "@/features/listings/actions";
 import { DeleteButton } from "@/features/listings/delete-button";
-import { formatDate, formatPrice } from "@/features/listings/format";
+import { formatPrice } from "@/features/listings/format";
 import { getPhotoUrls } from "@/features/photos/storage";
 import { createClient } from "@/lib/supabase/server";
 import type { Tables } from "@/lib/supabase/database.types";
@@ -53,18 +53,22 @@ export default async function MyListingsPage() {
   );
 }
 
+const statusChoices = [
+  { status: "active", label: "Mark as available" },
+  { status: "pending", label: "Mark as pending" },
+  { status: "sold", label: "Mark as sold" },
+] as const;
+
 type RowProps = { listing: Tables<"listings">; coverUrl?: string };
 
 function ListingRow({ listing, coverUrl }: RowProps) {
   const { id, title, status } = listing;
-  const canEdit = status === "active" || status === "sold";
+  const canEdit = status !== "hidden" && status !== "removed";
 
   return (
     <li className="flex gap-4 rounded-lg border border-stone-200 bg-white p-3">
-      <div className="relative size-24 shrink-0 overflow-hidden rounded-md bg-stone-200">
-        {coverUrl && (
-          <Image src={coverUrl} alt="" fill unoptimized className="object-cover" />
-        )}
+      <div className="relative size-24 shrink-0 rounded-lg bg-stone-200">
+        {coverUrl && <EnlargeablePhoto src={coverUrl} alt={`Photo of ${title}`} />}
       </div>
       <div className="min-w-0 flex-1">
         <h2 className="truncate font-medium">{title}</h2>
@@ -75,13 +79,16 @@ function ListingRow({ listing, coverUrl }: RowProps) {
             <Link href={`/listings/${id}/edit`} className="py-2 underline">
               Edit
             </Link>
-            <form
-              action={setListingStatus.bind(null, id, status === "sold" ? "active" : "sold")}
-            >
-              <button className="py-2 underline">
-                {status === "sold" ? "Mark as available" : "Mark as sold"}
-              </button>
-            </form>
+            {statusChoices
+              .filter((choice) => choice.status !== status)
+              .map((choice) => (
+                <form
+                  key={choice.status}
+                  action={setListingStatus.bind(null, id, choice.status)}
+                >
+                  <button className="py-2 underline">{choice.label}</button>
+                </form>
+              ))}
             <DeleteButton id={id} title={title} />
           </div>
         )}
@@ -94,6 +101,6 @@ function describeStatus({ status, expires_at }: Tables<"listings">) {
   if (status === "sold") return "Sold";
   if (status === "hidden") return "Hidden while an admin reviews it";
   if (status === "removed") return "Removed by an admin";
-  const expired = new Date(expires_at) < new Date();
-  return `${expired ? "Expired" : "For sale until"} ${formatDate(expires_at)}`;
+  if (new Date(expires_at) < new Date()) return "Expired";
+  return status === "pending" ? "Sale pending" : "For sale";
 }

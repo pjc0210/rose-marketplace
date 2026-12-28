@@ -1,7 +1,7 @@
 "use client";
 
-import Image from "next/image";
 import { useState, type ChangeEvent } from "react";
+import { EnlargeablePhoto } from "@/components/ui/enlargeable-photo";
 import { ErrorMessage } from "@/components/ui/error-message";
 import { compressPhoto } from "./compress";
 
@@ -48,13 +48,7 @@ export function PhotoPicker({ photos, onChange, busy, onBusyChange }: Props) {
       <ul className="grid grid-cols-3 gap-2 sm:grid-cols-5">
         {photos.map((photo, index) => (
           <li key={photo.url} className="relative aspect-square">
-            <Image
-              src={photo.url}
-              alt={`Photo ${index + 1}`}
-              fill
-              unoptimized
-              className="rounded-lg object-cover"
-            />
+            <EnlargeablePhoto src={photo.url} alt={`Photo ${index + 1}`} />
             <button
               type="button"
               aria-label={`Remove photo ${index + 1}`}

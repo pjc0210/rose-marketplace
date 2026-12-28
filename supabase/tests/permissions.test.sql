@@ -3,6 +3,10 @@ begin;
 create extension if not exists pgtap with schema extensions;
 select no_plan();
 
+-- Start empty, whatever is in the local database. The rollback restores it.
+delete from auth.users;
+delete from public.tags;
+
 -- Acts as a signed-in user for the statements that follow.
 create function pg_temp.sign_in(user_id uuid) returns void language plpgsql as $$
 begin

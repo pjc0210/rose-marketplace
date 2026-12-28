@@ -24,7 +24,7 @@ export default async function EditListingPage({
   // The database refuses the save anyway. This avoids showing a useless form.
   const canEdit =
     user.role === "admin" ||
-    (listing?.seller_id === user.id && ["active", "sold"].includes(listing.status));
+    (listing?.seller_id === user.id && !["hidden", "removed"].includes(listing.status));
   if (!listing || !canEdit) notFound();
 
   const urls = await getPhotoUrls(listing.photos.map((photo) => photo.storage_path));

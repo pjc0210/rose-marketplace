@@ -247,7 +247,7 @@ export type Database = {
         | "transportation"
         | "other";
       item_condition: "new" | "like_new" | "good" | "fair" | "poor";
-      listing_status: "active" | "sold" | "hidden" | "removed";
+      listing_status: "active" | "pending" | "sold" | "hidden" | "removed";
       report_status: "open" | "dismissed" | "upheld";
       user_role: "user" | "admin";
     };
@@ -390,7 +390,7 @@ export const Constants = {
         "other",
       ],
       item_condition: ["new", "like_new", "good", "fair", "poor"],
-      listing_status: ["active", "sold", "hidden", "removed"],
+      listing_status: ["active", "pending", "sold", "hidden", "removed"],
       report_status: ["open", "dismissed", "upheld"],
       user_role: ["user", "admin"],
     },

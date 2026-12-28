@@ -51,12 +51,22 @@ test("a seller posts, edits, sells and deletes an item", async ({ page }) => {
 
   const row = page.getByRole("listitem").filter({ hasText: "Mini fridge" });
   await expect(row).toContainText("$12.50");
-  await expect(row).toContainText("For sale until");
+  await expect(row).toContainText("For sale");
+
+  await row.getByRole("button", { name: "Enlarge Photo of Mini fridge" }).click();
+  const enlarged = page.getByRole("dialog");
+  await expect(enlarged.getByRole("img")).toBeVisible();
+  expect((await enlarged.boundingBox())!.width).toBe(page.viewportSize()!.width);
+  await enlarged.getByRole("button", { name: "Close" }).click();
+  await expect(enlarged).toBeHidden();
 
   await row.getByRole("link", { name: "Edit" }).click();
   await expect(page.getByLabel("Tags")).toHaveValue(/^(dorm, mini fridge|mini fridge, dorm)$/);
   await expect(page.getByAltText("Photo 5")).toBeVisible();
   await expect(page.getByLabel("Add photos")).toHaveCount(0);
+  await page.getByRole("button", { name: "Enlarge Photo 5" }).click();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toBeHidden();
   const removedPhoto = await page.getByAltText("Photo 1").getAttribute("src");
   await page.getByRole("button", { name: "Remove photo 1" }).click();
   await page.getByLabel("Title").fill("Small fridge");
@@ -68,10 +78,12 @@ test("a seller posts, edits, sells and deletes an item", async ({ page }) => {
   await expect(page.getByText("Mini fridge")).toHaveCount(0);
   expect((await page.request.get(removedPhoto!)).ok()).toBe(false);
 
+  await edited.getByRole("button", { name: "Mark as pending" }).click();
+  await expect(edited).toContainText("Sale pending");
   await edited.getByRole("button", { name: "Mark as sold" }).click();
   await expect(edited).toContainText("Sold");
   await edited.getByRole("button", { name: "Mark as available" }).click();
-  await expect(edited).toContainText("For sale until");
+  await expect(edited).toContainText("For sale");
 
   const cover = await edited.locator("img").getAttribute("src");
   expect((await page.request.get(cover!)).ok()).toBe(true);

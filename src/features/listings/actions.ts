@@ -70,7 +70,7 @@ export async function saveListing(
   redirect("/my-listings");
 }
 
-export async function setListingStatus(id: string, status: "active" | "sold") {
+export async function setListingStatus(id: string, status: "active" | "pending" | "sold") {
   await requireUser();
   const supabase = await createClient();
   const { error } = await supabase

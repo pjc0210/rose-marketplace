@@ -2,6 +2,10 @@
 begin;
 select no_plan();
 
+-- Start empty, whatever is in the local database. The rollback restores it.
+delete from auth.users;
+delete from public.tags;
+
 create function pg_temp.sign_in(user_id uuid) returns void language plpgsql as $$
 begin
   perform set_config('request.jwt.claims', json_build_object('sub', user_id, 'role', 'authenticated')::text, true);
@@ -33,6 +37,7 @@ select throws_ok($$insert into storage.objects (bucket_id, name) values ('listin
 select pg_temp.save('{00000000-0000-0000-0000-00000000000a/1.jpg,00000000-0000-0000-0000-00000000000a/2.jpg,00000000-0000-0000-0000-00000000000a/3.jpg}', '{dorm,mini fridge}');
 select results_eq('select seller_id, price_cents, status from public.listings', $$values ('00000000-0000-0000-0000-00000000000a'::uuid, 4000, 'active'::public.listing_status)$$, 'creates an active listing owned by you');
 select results_eq($$select name from public.tags join public.listing_tags on tag_id = id order by name$$, array['dorm', 'mini fridge'], 'saves tags');
+select is((select expires_at - created_on from public.listings), interval '90 days', 'listings last 90 days');
 
 select pg_temp.save('{00000000-0000-0000-0000-00000000000a/3.jpg,00000000-0000-0000-0000-00000000000a/4.jpg,00000000-0000-0000-0000-00000000000a/1.jpg}', '{cold}', (select id from public.listings), 'Mini fridge');
 select results_eq('select title from public.listings', array['Mini fridge'], 'updates instead of adding a second listing');
@@ -51,6 +56,13 @@ select pg_temp.sign_in('00000000-0000-0000-0000-00000000000b');
 
 select throws_like($$select pg_temp.save('{00000000-0000-0000-0000-00000000000b/1.jpg}', '{dorm}', (select id from public.listings))$$, '%can''t edit this listing%', 'can''t save over someone else''s listing');
 select results_eq($$select right(name, 5) from storage.objects where bucket_id = 'listing-photos' order by name$$, array['1.jpg', '3.jpg', '4.jpg'], 'can view photos in use, but not leftover files');
+
+select pg_temp.sign_in('00000000-0000-0000-0000-00000000000a');
+select lives_ok($$update public.listings set status = 'pending'$$, 'sellers can mark an item as pending');
+select lives_ok($$update public.listings set title = 'Still editable'$$, 'sellers can edit a pending item');
+select pg_temp.sign_in('00000000-0000-0000-0000-00000000000b');
+select results_eq('select title from public.listings', array['Still editable'], 'others can see a pending item');
+select lives_ok($$insert into public.reports (listing_id, reason) select id, 'Spam' from public.listings$$, 'others can report a pending item');
 
 -- Admin ----------------------------------------------------------------------
 select pg_temp.sign_in('00000000-0000-0000-0000-00000000000d');
