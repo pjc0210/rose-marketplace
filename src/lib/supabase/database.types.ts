@@ -53,6 +53,8 @@ export type Database = {
           removed_by: string | null;
           seller_id: string;
           status: Database["public"]["Enums"]["listing_status"];
+          status_before_hidden:
+            Database["public"]["Enums"]["listing_status"] | null;
           title: string;
         };
         ComputedFields: never;
@@ -68,6 +70,8 @@ export type Database = {
           removed_by?: string | null;
           seller_id?: string;
           status?: Database["public"]["Enums"]["listing_status"];
+          status_before_hidden?:
+            Database["public"]["Enums"]["listing_status"] | null;
           title: string;
         };
         Update: {
@@ -82,6 +86,8 @@ export type Database = {
           removed_by?: string | null;
           seller_id?: string;
           status?: Database["public"]["Enums"]["listing_status"];
+          status_before_hidden?:
+            Database["public"]["Enums"]["listing_status"] | null;
           title?: string;
         };
         Relationships: [
@@ -220,6 +226,9 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      dismiss_reports: { Args: { p_listing_id: string }; Returns: undefined };
+      remove_listing: { Args: { p_listing_id: string }; Returns: undefined };
+      restore_listing: { Args: { p_listing_id: string }; Returns: undefined };
       save_listing: {
         Args: {
           p_category: Database["public"]["Enums"]["item_category"];
