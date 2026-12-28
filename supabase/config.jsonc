@@ -1,0 +1,38 @@
+{
+  // Only settings that differ from Supabase's defaults. `supabase config push`
+  // sends these to the hosted project and leaves everything else alone.
+  // All options: https://supabase.com/docs/guides/local-development/cli/config
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  "project_id": "rose-marketplace",
+
+  // New tables stay private until a migration grants access.
+  "api": { "auto_expose_new_tables": false },
+
+  "db": { "major_version": 17, "seed": { "enabled": false } },
+
+  "auth": {
+    "email": {
+      // Must stay true. If false, anyone could get a session for an address they don't own.
+      "enable_confirmations": true,
+      "max_frequency": "30s",
+      "otp_length": 6,
+      "otp_expiry": 600,
+      // New users get "confirmation", returning users get "magic_link". Both send a code, not a link.
+      "template": {
+        "confirmation": {
+          "subject": "Your Rose Marketplace sign-in code",
+          "content_path": "./supabase/templates/sign-in-code.html"
+        },
+        "magic_link": {
+          "subject": "Your Rose Marketplace sign-in code",
+          "content_path": "./supabase/templates/sign-in-code.html"
+        }
+      }
+    }
+  },
+
+  // Not used by this app.
+  "realtime": { "enabled": false },
+  "edge_runtime": { "enabled": false },
+  "analytics": { "enabled": false }
+}

@@ -1,0 +1,15 @@
+# Installed packages and build output
+node_modules/
+.next/
+next-env.d.ts
+*.tsbuildinfo
+test-results/
+
+# Secrets and local settings
+.env*
+!.env.example
+.vercel/
+
+# Supabase CLI state
+supabase/.branches/
+supabase/.temp/

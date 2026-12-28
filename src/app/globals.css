@@ -1,0 +1,7 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-brand: #800000;
+  --color-brand-dark: #5f0000;
+  --font-sans: var(--font-geist-sans);
+}

@@ -31,10 +31,11 @@ At 1-2 hours of your time a day, that is about 2-3 weeks including the pilot. Yo
 ## Milestones
 
 ### 1. Foundation
-- [ ] App skeleton and private test deployment
-- [ ] Database tables and permission rules
-- [ ] Automated tests on every push
-- [ ] Emailed-code sign-in for development
+- [x] App skeleton
+- [ ] Private test deployment (needs your Supabase and Vercel accounts)
+- [x] Database tables and permission rules
+- [x] Automated tests on every push
+- [x] Emailed-code sign-in for development
 
 **Done when:** tests prove users can't edit each other's listings, and logged-out visitors see only the login page.
 
