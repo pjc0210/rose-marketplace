@@ -32,7 +32,7 @@ At 1-2 hours of your time a day, that is about 2-3 weeks including the pilot. Yo
 
 ### 1. Foundation
 - [x] App skeleton
-- [ ] Private test deployment (needs your Supabase and Vercel accounts)
+- [x] Private test deployment
 - [x] Database tables and permission rules
 - [x] Automated tests on every push
 - [x] Emailed-code sign-in for development
