@@ -21,3 +21,12 @@ export function describeStatus({
   if (new Date(expires_at) < new Date()) return "Expired";
   return status === "pending" ? "Sale pending" : "For sale";
 }
+
+/** Uses campus time, because the server's clock is set to another time zone. */
+export function formatDate(date: string | Date) {
+  return new Date(date).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    timeZone: "America/Indiana/Indianapolis",
+  });
+}

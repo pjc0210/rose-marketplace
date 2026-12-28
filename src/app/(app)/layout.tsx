@@ -8,11 +8,16 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
   return (
     <>
       <header className="border-b border-stone-200 bg-white">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-4 px-4 py-3">
           <Link href="/" className="font-semibold text-brand">
             Rose Marketplace
           </Link>
           <div className="flex min-w-0 items-center gap-4 text-sm">
+            {user.role === "admin" && (
+              <Link href="/admin/reports" className="py-2 underline">
+                Reports
+              </Link>
+            )}
             <Link href="/listings/new" className="whitespace-nowrap py-2 underline">
               Sell
             </Link>

@@ -7,6 +7,7 @@ import { requireUser } from "@/features/auth/session";
 import { ContactSeller } from "@/features/contact/contact-seller";
 import { describeStatus, formatPrice, label } from "@/features/listings/format";
 import { getPhotoUrls } from "@/features/photos/storage";
+import { ReportForm } from "@/features/reports/report-form";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Listing | Rose Marketplace" };
@@ -19,9 +20,11 @@ export default async function ListingPage({ params }: PageProps<"/listings/[id]"
   const { data: listing } = await supabase
     .from("listings")
     .select(
-      "*, photos(storage_path), tags(name), seller:profiles!listings_seller_id_fkey(name, email)",
+      `*, photos(storage_path), tags(name), reports(id),
+      seller:profiles!listings_seller_id_fkey(name, email)`,
     )
     .eq("id", id)
+    .eq("reports.reporter_id", user.id)
     .order("position", { referencedTable: "photos" })
     .maybeSingle();
   if (!listing) notFound();
@@ -73,11 +76,14 @@ export default async function ListingPage({ params }: PageProps<"/listings/[id]"
           </Link>
         ) : (
           listing.status !== "sold" && (
-            <ContactSeller
-              sellerEmail={seller.email}
-              listing={listing}
-              listingUrl={`${site}/listings/${id}`}
-            />
+            <>
+              <ContactSeller
+                sellerEmail={seller.email}
+                listing={listing}
+                listingUrl={`${site}/listings/${id}`}
+              />
+              <ReportForm listingId={id} alreadyReported={listing.reports.length > 0} />
+            </>
           )
         )}
       </div>
